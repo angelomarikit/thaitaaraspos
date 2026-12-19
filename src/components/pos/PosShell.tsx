@@ -48,7 +48,13 @@ export const receptionNav: NavItem[] = [
   { href: "/pos/shift", label: "My Shift", short: "Shift" },
 ];
 
-const staffNav: NavItem[] = [{ href: "/pos/my-day", label: "My Day", short: "My Day", end: true }];
+const staffNav: NavItem[] = [
+  { href: "/pos/my-day", label: "My Day", short: "My Day", end: true },
+  { href: "/pos/bookings", label: "Today's Bookings", short: "Bookings" },
+  { href: "/pos/sessions", label: "Active Sessions", short: "Sessions" },
+  { href: "/pos/board", label: "Therapist Board", short: "Board" },
+];
+const staffMobile = [staffNav[0], staffNav[1], staffNav[2], staffNav[3]];
 const ownerMobile = [ownerNav[0], ownerNav[1], ownerNav[2], ownerNav[3]];
 const receptionMobile = [receptionNav[0], receptionNav[2], receptionNav[3], receptionNav[6]];
 
@@ -140,7 +146,7 @@ export function PosShell({
 
   const items = area === "owner" ? ownerNav : area === "staff" ? staffNav : receptionNav;
   const moreItems = area === "owner" ? ownerMore : undefined;
-  const mobile = area === "owner" ? ownerMobile : area === "reception" ? receptionMobile : [];
+  const mobile = area === "owner" ? ownerMobile : area === "staff" ? staffMobile : area === "reception" ? receptionMobile : [];
   const moreActive =
     area === "owner"
       ? ownerNav.slice(4).some((item) => isActive(pathname, item)) ||
@@ -258,9 +264,23 @@ export function PosShell({
         </nav>
       ) : (
         <nav aria-label="Primary" className="pos-bottom-nav fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white md:hidden">
-          <Link href="/pos/my-day" prefetch={false} aria-current="page" className="flex min-h-11 items-center justify-center text-sm font-semibold text-violet">
-            My Day
-          </Link>
+          <ul className="grid grid-cols-4">
+            {staffMobile.map((item) => (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  prefetch={false}
+                  aria-current={isActive(pathname, item) ? "page" : undefined}
+                  className={cn(
+                    "flex min-h-11 flex-col items-center justify-center px-1 py-2 text-[11px] font-semibold leading-tight",
+                    isActive(pathname, item) ? "text-violet" : "text-plum",
+                  )}
+                >
+                  {item.short}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </nav>
       )}
 

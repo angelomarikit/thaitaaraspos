@@ -22,7 +22,14 @@ export function Guard({
     if (!session || !account) return "/pos/login";
     if (allow === "owner" && account.role !== "owner") return homeForRole(account.role);
     if (allow === "branch" && account.role === "owner") return "/owner";
-    if (account.role === "staff" && pathname !== "/pos/my-day") return "/pos/my-day";
+    if (account.role === "staff") {
+      const allowed =
+        pathname === "/pos/my-day" ||
+        pathname === "/pos/bookings" ||
+        pathname === "/pos/sessions" ||
+        pathname === "/pos/board";
+      if (!allowed) return "/pos/my-day";
+    }
     if (account.role === "receptionist" && pathname === "/pos/my-day") return "/pos";
     return null;
   })();

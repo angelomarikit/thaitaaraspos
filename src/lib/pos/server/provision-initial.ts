@@ -6,17 +6,16 @@ type Row = {
   email: string;
   password: string;
   displayName: string;
-  role: "owner" | "staff";
+  role: "owner" | "receptionist";
   branchId: string | null;
-  therapistId: string | null;
-  therapistName: string | null;
 };
 
 const BRANCH_LB = "branch-los-banos";
 const BRANCH_MV = "branch-masapang";
 const BRANCH_BAY = "branch-bay";
 
-export function buildInitialAccountRows(adminPassword: string, staffPassword: string): Row[] {
+/** Branch POS logins use the receptionist role. Therapist-only access uses role staff via the owner Accounts screen. */
+export function buildInitialAccountRows(adminPassword: string, branchPassword: string): Row[] {
   return [
     {
       id: "acct-owner-adminpos",
@@ -26,41 +25,33 @@ export function buildInitialAccountRows(adminPassword: string, staffPassword: st
       displayName: "POS Administrator",
       role: "owner",
       branchId: null,
-      therapistId: null,
-      therapistName: null,
     },
     {
       id: "acct-staff-lb",
       username: "lb.staff@thaitaaras.com",
       email: "lb.staff@thaitaaras.com",
-      password: staffPassword,
-      displayName: "Los Baños Staff",
-      role: "staff",
+      password: branchPassword,
+      displayName: "Los Baños Reception",
+      role: "receptionist",
       branchId: BRANCH_LB,
-      therapistId: "th-live-lb-staff",
-      therapistName: "Los Baños Therapist",
     },
     {
       id: "acct-staff-mv",
       username: "mv.staff@thaitaaras.com",
       email: "mv.staff@thaitaaras.com",
-      password: staffPassword,
-      displayName: "Masapang Victoria Staff",
-      role: "staff",
+      password: branchPassword,
+      displayName: "Masapang Victoria Reception",
+      role: "receptionist",
       branchId: BRANCH_MV,
-      therapistId: "th-live-mv-staff",
-      therapistName: "Masapang Victoria Therapist",
     },
     {
       id: "acct-staff-bay",
       username: "bay.staff@thaitaaras.com",
       email: "bay.staff@thaitaaras.com",
-      password: staffPassword,
-      displayName: "Bay Staff",
-      role: "staff",
+      password: branchPassword,
+      displayName: "Bay Reception",
+      role: "receptionist",
       branchId: BRANCH_BAY,
-      therapistId: "th-live-bay-staff",
-      therapistName: "Bay Therapist",
     },
   ];
 }
@@ -121,9 +112,21 @@ export async function provisionInitialAccounts(
         display_name: row.displayName,
         role: row.role,
         branch_id: row.branchId,
-        therapist_id: row.therapistId,
+        therapist_id: null,
         active: true,
       });
+      if (account.error) throw new Error(`${row.username}: ${account.error.message}`);
+    } else {
+      const account = await service
+        .from("pos_accounts")
+        .update({
+          display_name: row.displayName,
+          role: row.role,
+          branch_id: row.branchId,
+          therapist_id: null,
+          active: true,
+        })
+        .eq("id", row.id);
       if (account.error) throw new Error(`${row.username}: ${account.error.message}`);
     }
 
@@ -141,26 +144,6 @@ export async function provisionInitialAccounts(
         .update({ auth_user_id: authUserId, auth_email: row.email })
         .eq("username", row.username);
       if (identity.error) throw new Error(`${row.username}: ${identity.error.message}`);
-    }
-
-    if (row.role === "staff" && row.branchId && row.therapistId && row.therapistName) {
-      const existingTherapist = await service.from("pos_therapists").select("id").eq("id", row.therapistId).maybeSingle();
-      if (!existingTherapist.data) {
-        const therapist = await service.from("pos_therapists").insert({
-          id: row.therapistId,
-          branch_id: row.branchId,
-          name: row.therapistName,
-          skills: ["Traditional Massage"],
-          status: "off_duty",
-          account_id: row.id,
-          archived: false,
-          manual_unavailable: false,
-        });
-        if (therapist.error) throw new Error(`${row.username}: ${therapist.error.message}`);
-      }
-
-      const link = await service.from("pos_accounts").update({ therapist_id: row.therapistId }).eq("id", row.id);
-      if (link.error) throw new Error(`${row.username}: ${link.error.message}`);
     }
 
     created.push(`${row.username} (${row.role}${row.branchId ? ` · ${row.branchId}` : ""})`);
