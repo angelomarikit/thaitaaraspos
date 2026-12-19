@@ -31,7 +31,7 @@ export function Guard({
     if (redirectTo) router.replace(redirectTo);
   }, [redirectTo, router]);
 
-  if (status === "loading" && !db) return <LoadingState />;
+  if (status === "loading" && !db) return <LoadingState label="Loading branch records…" />;
   if (status === "error") {
     return <ErrorState message={error ?? "Demo data could not be read."} onRetry={retry} onReset={resetDemo} />;
   }

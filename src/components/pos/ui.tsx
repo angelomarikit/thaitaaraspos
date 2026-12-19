@@ -108,11 +108,23 @@ export function Panel({
   );
 }
 
-export function LoadingState({ label = "Loading demo data…" }: { label?: string }) {
+export function LoadingState({ label = "Loading your workspace…" }: { label?: string }) {
   return (
-    <div role="status" className="flex min-h-[40vh] items-center justify-center px-6 text-sm text-muted">
-      {label}
-    </div>
+    <main className="flex min-h-dvh items-center justify-center bg-soft px-4 py-10">
+      <div className="w-full max-w-sm overflow-hidden rounded-2xl border border-line bg-white shadow-sm">
+        <div className="h-[3px] bg-gold" />
+        <div className="flex flex-col items-center gap-4 px-6 py-8 text-center">
+          <Logo className="h-auto w-full max-w-[14rem]" sizes="224px" />
+          <p className="text-xs font-semibold uppercase tracking-wide text-magenta">Thai Taaras POS</p>
+          <p role="status" className="text-sm text-muted">
+            {label}
+          </p>
+          <div className="h-1 w-24 overflow-hidden rounded-full bg-soft" aria-hidden="true">
+            <div className="h-full w-1/2 animate-pulse rounded-full bg-violet/70" />
+          </div>
+        </div>
+      </div>
+    </main>
   );
 }
 
