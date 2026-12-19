@@ -18,6 +18,17 @@ export const metadata: Metadata = {
   title: "Thai Taaras POS",
   description: "Point of sale for Thai Taaras Wellness Spa in Los Baños, Masapang, and Bay.",
   robots: { index: false, follow: false },
+  openGraph: {
+    title: "Thai Taaras POS",
+    description: "Point of sale for Thai Taaras Wellness Spa in Los Baños, Masapang, and Bay.",
+    type: "website",
+    siteName: "Thai Taaras POS",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Thai Taaras POS",
+    description: "Point of sale for Thai Taaras Wellness Spa in Los Baños, Masapang, and Bay.",
+  },
 };
 
 export const viewport: Viewport = {
