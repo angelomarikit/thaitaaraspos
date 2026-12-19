@@ -8,7 +8,10 @@ returns trigger
 language plpgsql
 as $$
 begin
-  if auth.uid() is null or public.pos_account_role() = 'owner' then
+  if auth.uid() is null then
+    return new;
+  end if;
+  if public.pos_account_role() = 'owner' then
     return new;
   end if;
   if tg_op = 'UPDATE' then

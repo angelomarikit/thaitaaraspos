@@ -113,8 +113,9 @@ export async function provisionInitialAccounts(
   for (const row of rows) {
     const authUserId = await ensureAuthUser(service, row.email, row.password);
 
-    const account = await service.from("pos_accounts").upsert(
-      {
+    const existingAccount = await service.from("pos_accounts").select("id").eq("id", row.id).maybeSingle();
+    if (!existingAccount.data) {
+      const account = await service.from("pos_accounts").insert({
         id: row.id,
         username: row.username,
         display_name: row.displayName,
@@ -122,24 +123,30 @@ export async function provisionInitialAccounts(
         branch_id: row.branchId,
         therapist_id: row.therapistId,
         active: true,
-      },
-      { onConflict: "id" },
-    );
-    if (account.error) throw new Error(`${row.username}: ${account.error.message}`);
+      });
+      if (account.error) throw new Error(`${row.username}: ${account.error.message}`);
+    }
 
-    const identity = await service.from("pos_identity").upsert(
-      {
+    const existingIdentity = await service.from("pos_identity").select("username").eq("username", row.username).maybeSingle();
+    if (!existingIdentity.data) {
+      const identity = await service.from("pos_identity").insert({
         username: row.username,
         auth_user_id: authUserId,
         auth_email: row.email,
-      },
-      { onConflict: "username" },
-    );
-    if (identity.error) throw new Error(`${row.username}: ${identity.error.message}`);
+      });
+      if (identity.error) throw new Error(`${row.username}: ${identity.error.message}`);
+    } else {
+      const identity = await service
+        .from("pos_identity")
+        .update({ auth_user_id: authUserId, auth_email: row.email })
+        .eq("username", row.username);
+      if (identity.error) throw new Error(`${row.username}: ${identity.error.message}`);
+    }
 
     if (row.role === "staff" && row.branchId && row.therapistId && row.therapistName) {
-      const therapist = await service.from("pos_therapists").upsert(
-        {
+      const existingTherapist = await service.from("pos_therapists").select("id").eq("id", row.therapistId).maybeSingle();
+      if (!existingTherapist.data) {
+        const therapist = await service.from("pos_therapists").insert({
           id: row.therapistId,
           branch_id: row.branchId,
           name: row.therapistName,
@@ -148,10 +155,9 @@ export async function provisionInitialAccounts(
           account_id: row.id,
           archived: false,
           manual_unavailable: false,
-        },
-        { onConflict: "id" },
-      );
-      if (therapist.error) throw new Error(`${row.username}: ${therapist.error.message}`);
+        });
+        if (therapist.error) throw new Error(`${row.username}: ${therapist.error.message}`);
+      }
 
       const link = await service.from("pos_accounts").update({ therapist_id: row.therapistId }).eq("id", row.id);
       if (link.error) throw new Error(`${row.username}: ${link.error.message}`);

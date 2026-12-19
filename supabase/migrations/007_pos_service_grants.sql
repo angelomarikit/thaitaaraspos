@@ -3,6 +3,12 @@
 
 grant usage on schema public to service_role;
 
+grant execute on function public.pos_account_id() to service_role;
+grant execute on function public.pos_account_role() to service_role;
+grant execute on function public.pos_account_branch() to service_role;
+grant execute on function public.pos_account_therapist() to service_role;
+grant execute on function public.pos_can_see_branch(text) to service_role;
+
 do $$
 declare
   t text;
