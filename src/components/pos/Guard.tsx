@@ -13,7 +13,7 @@ export function Guard({
   allow: "owner" | "branch";
   children: React.ReactNode;
 }) {
-  const { status, error, session, account, retry, resetDemo } = usePos();
+  const { status, error, session, account, db, retry, resetDemo } = usePos();
   const pathname = usePathname();
   const router = useRouter();
 
@@ -31,7 +31,7 @@ export function Guard({
     if (redirectTo) router.replace(redirectTo);
   }, [redirectTo, router]);
 
-  if (status === "loading") return <LoadingState />;
+  if (status === "loading" && !db) return <LoadingState />;
   if (status === "error") {
     return <ErrorState message={error ?? "Demo data could not be read."} onRetry={retry} onReset={resetDemo} />;
   }

@@ -15,7 +15,7 @@ import {
   ShiftScreen,
   StockScreen,
   WalkInScreen,
-} from "@/components/pos/branch-flow";
+} from "@/components/pos/branch-screens.lazy";
 import { receptionNav } from "@/components/pos/PosShell";
 import { usePos } from "@/components/pos/PosProvider";
 import { PageIntro, Panel, StatusText, usePageTitle } from "@/components/pos/ui";
@@ -86,6 +86,7 @@ function ReceptionHome() {
           <Link
             key={action.href}
             href={action.href}
+            prefetch={false}
             className="flex min-h-11 items-center justify-center rounded-lg bg-violet px-3 text-center text-sm font-semibold text-white"
           >
             {action.label}

@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Menu, X } from "lucide-react";
 import { homeForRole } from "@/lib/pos/auth";
 import { roleLabel } from "@/lib/pos/select";
 import { usePos } from "@/components/pos/PosProvider";
@@ -75,6 +74,7 @@ function NavLinks({
         <Link
           key={item.href}
           href={item.href}
+          prefetch={false}
           aria-current={isActive(pathname, item) ? "page" : undefined}
           onClick={onNavigate}
           className={cn(
@@ -92,6 +92,7 @@ function NavLinks({
             <Link
               key={item.href}
               href={item.href}
+              prefetch={false}
               aria-current={isActive(pathname, item) ? "page" : undefined}
               onClick={onNavigate}
               className={cn(
@@ -118,27 +119,24 @@ export function PosShell({
   const pathname = usePathname();
   const router = useRouter();
   const { account, branch, shift, signOut, resetDemo, demo, live, syncState, lastSyncAt } = usePos();
-  const [drawer, setDrawer] = useState(false);
   const [more, setMore] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
-  const [drawerPath, setDrawerPath] = useState(pathname);
-  if (drawerPath !== pathname) {
-    setDrawerPath(pathname);
-    setDrawer(false);
+  const [navPath, setNavPath] = useState(pathname);
+  if (navPath !== pathname) {
+    setNavPath(pathname);
     setMore(false);
   }
 
   useEffect(() => {
-    if (!drawer && !more && !confirmReset) return;
+    if (!more && !confirmReset) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
-      setDrawer(false);
       setMore(false);
       setConfirmReset(false);
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [confirmReset, drawer, more]);
+  }, [confirmReset, more]);
 
   const items = area === "owner" ? ownerNav : area === "staff" ? staffNav : receptionNav;
   const moreItems = area === "owner" ? ownerMore : undefined;
@@ -179,8 +177,8 @@ export function PosShell({
               : `Last sync ${lastSyncAt ? new Date(lastSyncAt).toLocaleTimeString("en-PH", { timeZone: "Asia/Manila" }) : "pending"}`}
         </p>
       ) : null}
-      <div className="lg:grid lg:grid-cols-[17.5rem_minmax(0,1fr)]">
-        <aside className="hidden border-r border-line lg:block">
+      <div className="md:grid md:grid-cols-[16rem_minmax(0,1fr)] lg:grid-cols-[17.5rem_minmax(0,1fr)]">
+        <aside className="hidden border-r border-line md:block">
           <div className="sticky top-0 flex h-dvh flex-col px-3 py-4">
             <Link href={home} className="mb-4 flex min-h-11 items-center px-1">
               <Logo className="h-auto w-full" sizes="240px" />
@@ -193,16 +191,7 @@ export function PosShell({
         <div className="min-w-0">
           <header className="sticky top-0 z-30 border-t-[3px] border-t-gold border-b border-line bg-white">
             <div className="flex flex-wrap items-center gap-2 px-4 py-2 md:px-6">
-              <button
-                type="button"
-                className="hidden min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-semibold hover:bg-soft md:inline-flex lg:hidden"
-                aria-expanded={drawer}
-                onClick={() => setDrawer(true)}
-              >
-                <Menu className="h-5 w-5" aria-hidden="true" />
-                Menu
-              </button>
-              <Link href={home} className="inline-flex min-h-11 items-center lg:hidden">
+              <Link href={home} className="inline-flex min-h-11 items-center md:hidden">
                 <Logo className="h-14 w-auto max-w-[min(13.5rem,58vw)] sm:h-16 sm:max-w-[15rem]" sizes="240px" />
               </Link>
               <div className="ml-auto flex flex-wrap justify-end gap-2">
@@ -229,32 +218,9 @@ export function PosShell({
               </p>
             </div>
           </header>
-          <main id="pos-main" className="min-w-0 px-4 py-4 pb-[5.75rem] md:px-6 md:pb-8 lg:px-8">{children}</main>
+          <main id="pos-main" className="min-w-0 px-4 py-4 pb-[5.75rem] sm:px-5 md:px-6 md:pb-8 lg:px-8 max-md:touch-pan-y">{children}</main>
         </div>
       </div>
-
-      {drawer ? (
-        <div className="fixed inset-0 z-40 hidden bg-plum/40 md:block lg:hidden" onMouseDown={() => setDrawer(false)}>
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label="Navigation"
-            className="flex h-full w-[min(20rem,calc(100vw-2rem))] flex-col overflow-y-auto bg-white p-4"
-            onMouseDown={(event) => event.stopPropagation()}
-          >
-            <div className="mb-3 flex items-center justify-between">
-              <Logo className="h-auto w-[min(100%,13.5rem)]" sizes="216px" />
-              <button type="button" className="inline-flex min-h-11 items-center gap-2 px-3 text-sm font-semibold" onClick={() => setDrawer(false)}>
-                <X className="h-5 w-5" aria-hidden="true" />
-                Close
-              </button>
-            </div>
-            <nav aria-label="Primary">
-              <NavLinks items={items} more={moreItems} pathname={pathname} onNavigate={() => setDrawer(false)} />
-            </nav>
-          </div>
-        </div>
-      ) : null}
 
       {area !== "staff" ? (
         <nav aria-label="Primary" className="pos-bottom-nav fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white md:hidden">
@@ -263,6 +229,7 @@ export function PosShell({
               <li key={item.href}>
                 <Link
                   href={item.href}
+                  prefetch={false}
                   aria-current={isActive(pathname, item) ? "page" : undefined}
                   className={cn(
                     "flex min-h-11 flex-col items-center justify-center px-1 py-2 text-[11px] font-semibold leading-tight",
@@ -291,7 +258,7 @@ export function PosShell({
         </nav>
       ) : (
         <nav aria-label="Primary" className="pos-bottom-nav fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white md:hidden">
-          <Link href="/pos/my-day" aria-current="page" className="flex min-h-11 items-center justify-center text-sm font-semibold text-violet">
+          <Link href="/pos/my-day" prefetch={false} aria-current="page" className="flex min-h-11 items-center justify-center text-sm font-semibold text-violet">
             My Day
           </Link>
         </nav>

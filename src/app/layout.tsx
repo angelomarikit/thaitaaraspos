@@ -5,13 +5,15 @@ import "./globals.css";
 
 const sans = Source_Sans_3({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "600"],
+  display: "swap",
 });
 
 const display = Montserrat({
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
+  weight: ["600"],
   variable: "--font-display",
+  display: "swap",
 });
 
 export const metadata: Metadata = {

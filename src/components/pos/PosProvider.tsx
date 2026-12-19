@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, startTransition, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { authenticate, demoAccessEnabled, homeForRole, readSession, writeSession } from "@/lib/pos/auth";
 import { runCommand } from "@/lib/pos/commands";
 import { clientDemoEnabled, missingBackendMessage, supabasePublicConfigured } from "@/lib/pos/config";
@@ -71,15 +71,21 @@ export function PosProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<SessionUser | null>(null);
   const [syncState, setSyncState] = useState<SyncState>(live ? "stale" : demo ? "demo" : "failed");
   const [lastSyncAt, setLastSyncAt] = useState<string | null>(null);
+  const liveHydrateId = useRef(0);
+  const refreshScheduled = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const hydrateLive = useCallback(async () => {
+  const hydrateLive = useCallback(async (_options?: { background?: boolean }) => {
+    const hydrateId = ++liveHydrateId.current;
     const sessionResponse = await fetch("/api/pos/session", { cache: "no-store" });
+    if (hydrateId !== liveHydrateId.current) return;
     if (sessionResponse.status === 401) {
-      setDb(null);
-      setSession(null);
-      setError(null);
-      setStatus("ready");
-      setSyncState("live");
+      startTransition(() => {
+        setDb(null);
+        setSession(null);
+        setError(null);
+        setStatus("ready");
+        setSyncState("live");
+      });
       return;
     }
     if (!sessionResponse.ok) {
@@ -88,22 +94,36 @@ export function PosProvider({ children }: { children: React.ReactNode }) {
     }
     const sessionBody = (await sessionResponse.json()) as { account: Account; signedInAt: string };
     const snapshotResponse = await fetch("/api/pos/snapshot", { cache: "no-store" });
+    if (hydrateId !== liveHydrateId.current) return;
     const snapshotBody = (await snapshotResponse.json()) as { ok: boolean; db?: PosDatabase; error?: string; syncedAt?: string };
     if (!snapshotResponse.ok || !snapshotBody.ok || !snapshotBody.db) {
       throw new Error(snapshotBody.error ?? "Branch records could not be loaded. Sample data was not loaded.");
     }
     const next = { ...snapshotBody.db, carts: readCarts() };
-    setDb(next);
-    setSession({ accountId: sessionBody.account.id, signedInAt: sessionBody.signedInAt });
-    setLastSyncAt(snapshotBody.syncedAt ?? new Date().toISOString());
-    setSyncState("live");
-    setError(null);
-    setStatus("ready");
+    const nextSession = { accountId: sessionBody.account.id, signedInAt: sessionBody.signedInAt };
+    const syncedAt = snapshotBody.syncedAt ?? new Date().toISOString();
+    startTransition(() => {
+      setDb(next);
+      setSession(nextSession);
+      setLastSyncAt(syncedAt);
+      setSyncState("live");
+      setError(null);
+      setStatus("ready");
+    });
   }, []);
+
+  const scheduleLiveRefresh = useCallback(() => {
+    if (typeof document !== "undefined" && document.hidden) return;
+    if (refreshScheduled.current) return;
+    refreshScheduled.current = setTimeout(() => {
+      refreshScheduled.current = null;
+      void hydrateLive({ background: true }).catch(() => setSyncState("stale"));
+    }, 2000);
+  }, [hydrateLive]);
 
   const hydrate = useCallback(() => {
     if (live) {
-      setStatus("loading");
+      if (!db) setStatus("loading");
       void hydrateLive().catch((cause) => {
         setDb(null);
         setSession(null);
@@ -136,7 +156,7 @@ export function PosProvider({ children }: { children: React.ReactNode }) {
       setError(cause instanceof Error ? cause.message : "Demo data could not be read.");
       setStatus("error");
     }
-  }, [demo, hydrateLive, live]);
+  }, [db, demo, hydrateLive, live]);
 
   useEffect(() => {
     // Browser storage and the session cookie are only available after mount.
@@ -147,28 +167,35 @@ export function PosProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!live || !session) return;
     const source = new EventSource("/api/pos/events");
-    const refreshNow = () => {
-      void hydrateLive().catch(() => setSyncState("stale"));
-    };
+    const refreshNow = () => scheduleLiveRefresh();
     source.addEventListener("change", refreshNow);
     source.onerror = () => {
       setSyncState("stale");
       refreshNow();
     };
     const onOnline = () => refreshNow();
+    const onVisible = () => {
+      if (!document.hidden) refreshNow();
+    };
     window.addEventListener("online", onOnline);
+    document.addEventListener("visibilitychange", onVisible);
     const timer = window.setInterval(() => {
       setLastSyncAt((current) => {
-        if (current && Date.now() - new Date(current).getTime() > 45_000) setSyncState("stale");
+        if (current && Date.now() - new Date(current).getTime() > 60_000) setSyncState("stale");
         return current;
       });
-    }, 15_000);
+    }, 20_000);
     return () => {
       source.close();
       window.removeEventListener("online", onOnline);
+      document.removeEventListener("visibilitychange", onVisible);
       window.clearInterval(timer);
+      if (refreshScheduled.current) {
+        clearTimeout(refreshScheduled.current);
+        refreshScheduled.current = null;
+      }
     };
-  }, [hydrateLive, live, session]);
+  }, [live, scheduleLiveRefresh, session]);
 
   const commit = useCallback((next: PosDatabase) => {
     if (next.backend === "demo") posRepository.persist(next);

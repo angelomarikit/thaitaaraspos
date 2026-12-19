@@ -25,8 +25,8 @@ export function RecordList({
 
   return (
     <div>
-      <div className="hidden lg:block">
-        <table className="w-full table-fixed border-collapse text-left text-sm">
+      <div className="pos-table-scroll hidden md:block">
+        <table className="w-full min-w-[36rem] table-fixed border-collapse text-left text-sm">
           <thead>
             <tr className="border-b border-line text-xs uppercase tracking-wide text-muted">
               {headers.map((header) => (
@@ -64,7 +64,7 @@ export function RecordList({
           </tbody>
         </table>
       </div>
-      <ul className="divide-y divide-line rounded-xl border border-line lg:hidden">
+      <ul className="divide-y divide-line rounded-xl border border-line md:hidden">
         {rows.map((row) => (
           <li key={row.id}>
             <button

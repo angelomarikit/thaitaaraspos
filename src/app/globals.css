@@ -64,6 +64,18 @@
   z-index: 25;
 }
 
+.pos-table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 767px) {
+  .pos-table-scroll {
+    margin-inline: -0.25rem;
+    padding-inline: 0.25rem;
+  }
+}
+
 @media (max-height: 500px) {
   .pos-bottom-nav {
     display: none;

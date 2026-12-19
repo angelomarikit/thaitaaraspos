@@ -29,7 +29,7 @@ export default function LoginPage() {
     if (status === "ready" && account) router.replace(homeForRole(account.role));
   }, [account, router, status]);
 
-  if (status === "loading") return <LoadingState label="Loading sign in…" />;
+  if (status === "loading" && !account) return <LoadingState label="Loading sign in…" />;
   if (status === "error") {
     return <ErrorState message={error ?? "Demo data could not be read."} onRetry={retry} onReset={resetDemo} />;
   }

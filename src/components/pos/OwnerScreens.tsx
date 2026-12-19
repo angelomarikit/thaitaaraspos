@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useMemo } from "react";
 import { DateRangeBar, useDateRange } from "@/components/pos/DateRangeBar";
-import { OwnerAccounts, OwnerCatalog, OwnerInventory, OwnerMore, OwnerReports, OwnerSales } from "@/components/pos/owner-flow";
+import { OwnerAccounts, OwnerCatalog, OwnerInventory, OwnerMore, OwnerReports, OwnerSales } from "@/components/pos/owner-screens.lazy";
 import { usePos } from "@/components/pos/PosProvider";
 import {
   EmptyState,

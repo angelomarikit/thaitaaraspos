@@ -83,7 +83,7 @@ export function PageIntro({
     <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
       <div className="min-w-0">
         {eyebrow ? <p className="text-xs font-semibold uppercase tracking-wide text-magenta">{eyebrow}</p> : null}
-        <h1 className="font-display text-xl font-semibold leading-tight text-plum">{title}</h1>
+        <h1 className="font-display text-lg font-semibold leading-tight text-plum sm:text-xl">{title}</h1>
         {description ? <p className="mt-1 max-w-2xl text-sm leading-5 text-muted">{description}</p> : null}
       </div>
       {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
@@ -112,6 +112,20 @@ export function LoadingState({ label = "Loading demo data…" }: { label?: strin
   return (
     <div role="status" className="flex min-h-[40vh] items-center justify-center px-6 text-sm text-muted">
       {label}
+    </div>
+  );
+}
+
+export function ScreenSkeleton() {
+  return (
+    <div className="mx-auto w-full max-w-5xl animate-pulse space-y-4" aria-hidden="true">
+      <div className="h-8 w-48 rounded-lg bg-soft" />
+      <div className="h-4 w-full max-w-md rounded bg-soft" />
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="h-28 rounded-xl bg-soft" />
+        <div className="h-28 rounded-xl bg-soft" />
+        <div className="h-28 rounded-xl bg-soft sm:col-span-2 lg:col-span-1" />
+      </div>
     </div>
   );
 }

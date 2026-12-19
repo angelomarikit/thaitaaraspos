@@ -16,8 +16,7 @@ export async function GET() {
       const send = () => {
         controller.enqueue(encoder.encode(`event: change\ndata: ${Date.now()}\n\n`));
       };
-      send();
-      const timer = setInterval(send, 8000);
+      const timer = setInterval(send, 25_000);
       const close = () => clearInterval(timer);
       // The browser closes the stream on navigation or sign-out.
       setTimeout(close, 10 * 60 * 1000);

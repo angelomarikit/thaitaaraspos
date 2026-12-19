@@ -603,7 +603,7 @@ export function CheckoutScreen() {
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-4">
       <PageIntro title="Checkout" description="Services are paid after they finish. Retail stock is deducted here. Service supplies are not deducted again." />
-      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-4">
+      <div className="flex flex-col gap-4 md:grid md:grid-cols-[minmax(0,1fr)_min(22rem,100%)] md:items-start">
         <div className="flex flex-col gap-4">
           <Panel title="Finished, unpaid services">
             {unpaid.length === 0 ? (
