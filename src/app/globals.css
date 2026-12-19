@@ -1,0 +1,93 @@
+@import "tailwindcss";
+
+@theme {
+  --color-plum: #301d32;
+  --color-violet: #79529b;
+  --color-magenta: #c2185b;
+  --color-gold: #d4af37;
+  --color-line: #e9e1ec;
+  --color-muted: #625c66;
+  --color-soft: #f8f4fa;
+  }
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: #ffffff;
+    color: #301d32;
+    font-family: var(--font-sans);
+    line-height: 1.5;
+  }
+
+  :focus-visible {
+    outline: 2px solid #79529b;
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+.font-display {
+  font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+}
+
+.pos-input {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  border-radius: 0.5rem;
+  border: 1px solid #e9e1ec;
+  background: #ffffff;
+  padding: 0.5rem 0.75rem;
+  font-size: 16px;
+  color: #301d32;
+}
+
+.pos-bottom-nav {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.pos-cart-sticky {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(4.5rem + env(safe-area-inset-bottom));
+  z-index: 25;
+}
+
+@media (max-height: 500px) {
+  .pos-bottom-nav {
+    display: none;
+  }
+
+  .pos-cart-sticky {
+    position: static;
+    margin-top: 1rem;
+  }
+}
+
+@media print {
+  .pos-bottom-nav,
+  aside,
+  header {
+    display: none !important;
+  }
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #79529b !important;
+  outline-offset: 2px !important;
+}

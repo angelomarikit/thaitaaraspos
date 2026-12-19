@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-label="Sample monogram">
+  <rect width="160" height="160" fill="#F8F4FA"/>
+  <circle cx="80" cy="80" r="58" fill="#301D32"/>
+  <text x="80" y="92" text-anchor="middle" font-family="Montserrat, sans-serif" font-size="42" font-weight="700" fill="#D4AF37">MS</text>
+</svg>

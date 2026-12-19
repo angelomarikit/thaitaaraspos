@@ -1,0 +1,37 @@
+import type { Metadata, Viewport } from "next";
+import { Montserrat, Source_Sans_3 } from "next/font/google";
+import { PosProvider } from "@/components/pos/PosProvider";
+import "./globals.css";
+
+const sans = Source_Sans_3({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+});
+
+const display = Montserrat({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  variable: "--font-display",
+});
+
+export const metadata: Metadata = {
+  title: "Thai Taaras POS",
+  description: "Point of sale for Thai Taaras Wellness Spa in Los Baños, Masapang, and Bay.",
+  robots: { index: false, follow: false },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#79529B",
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" className={display.variable}>
+      <body className={sans.className}>
+        <PosProvider>{children}</PosProvider>
+      </body>
+    </html>
+  );
+}
