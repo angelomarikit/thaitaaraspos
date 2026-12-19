@@ -75,6 +75,5 @@ export function writeSession(session: SessionUser | null) {
 
 export function homeForRole(role: "owner" | "receptionist" | "staff"): string {
   if (role === "owner") return "/owner";
-  if (role === "staff") return "/pos/my-day";
   return "/pos";
 }

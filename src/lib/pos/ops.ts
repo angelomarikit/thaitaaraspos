@@ -73,7 +73,6 @@ function stamp(at?: string): string {
 }
 
 function branchAllowed(actor: Actor, branchId: string): string | null {
-  if (actor.role === "staff") return "Staff accounts cannot change branch records.";
   if (actor.role !== "owner" && actor.branchId !== branchId) return "That branch is outside this account.";
   return null;
 }
@@ -510,12 +509,8 @@ function shortage(db: PosDatabase, branchId: string, recipe: RecipeLine[]): stri
 export function startSession(db: PosDatabase, actor: Actor, bookingId: string, at?: string): OpResult<{ sessionId: string }> {
   const booking = db.bookings.find((item) => item.id === bookingId);
   if (!booking) return fail("That booking was not found.");
-  if (actor.role === "staff") {
-    if (actor.therapistId !== booking.therapistId) return fail("You can start only your own assignment.");
-  } else {
-    const denied = branchAllowed(actor, booking.branchId);
-    if (denied) return fail(denied);
-  }
+  const deniedStart = branchAllowed(actor, booking.branchId);
+  if (deniedStart) return fail(deniedStart);
   const existing = db.sessions.find((session) => session.bookingId === booking.id && session.status === "in_session");
   if (existing) return ok(db, { sessionId: existing.id });
   if (booking.status !== "booked" && booking.status !== "checked_in") return fail("That booking cannot be started.");
@@ -573,7 +568,7 @@ export function startSession(db: PosDatabase, actor: Actor, bookingId: string, a
 export function extendSession(db: PosDatabase, actor: Actor, sessionId: string, extraMinutes: number, at?: string): OpResult<{ sessionId: string }> {
   const session = db.sessions.find((item) => item.id === sessionId);
   if (!session || session.status !== "in_session") return fail("Only a live session can be extended.");
-  const denied = actor.role === "staff" ? (actor.therapistId === session.therapistId ? null : "You can change only your own session.") : branchAllowed(actor, session.branchId);
+  const denied = branchAllowed(actor, session.branchId);
   if (denied) return fail(denied);
   if (!Number.isInteger(extraMinutes) || extraMinutes <= 0) return fail("Enter how many extra minutes to add.");
   const service = db.services.find((item) => item.id === session.serviceId);
@@ -682,12 +677,8 @@ export function finishSession(
 ): OpResult<{ sessionId: string }> {
   const session = db.sessions.find((item) => item.id === input.sessionId);
   if (!session || session.status !== "in_session") return fail("Only a live session can be finished.");
-  if (actor.role === "staff") {
-    if (actor.therapistId !== session.therapistId) return fail("You can finish only your own session.");
-  } else {
-    const denied = branchAllowed(actor, session.branchId);
-    if (denied) return fail(denied);
-  }
+  const deniedFinish = branchAllowed(actor, session.branchId);
+  if (deniedFinish) return fail(deniedFinish);
   if (session.suppliesPosted) return fail("Supplies for this session were already posted.");
   const when = stamp(input.at);
   const lines = input.interrupted ? input.actualUse ?? [] : session.recipe;
@@ -1842,7 +1833,6 @@ export function setCustomerConsent(
 ): OpResult<{ customerId: string }> {
   const customer = db.customers.find((item) => item.id === input.customerId);
   if (!customer) return fail("That customer was not found.");
-  if (actor.role === "staff") return fail("Staff accounts cannot change customer records.");
   const when = stamp(input.at);
   const next = log(
     { ...db, customers: db.customers.map((item) => (item.id === customer.id ? { ...item, smsConsent: input.consent } : item)) },

@@ -81,11 +81,14 @@ export function initials(name: string): string {
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
 
-export const roleLabel = {
-  owner: "Owner",
-  receptionist: "Receptionist",
-  staff: "Staff",
-} as const;
+import { displayRoleLabel } from "@/lib/pos/roles";
+import type { Role } from "@/lib/pos/types";
+
+export const roleLabel: Record<Role, string> = {
+  owner: displayRoleLabel("owner"),
+  receptionist: displayRoleLabel("receptionist"),
+  staff: displayRoleLabel("staff"),
+};
 
 export const therapistStatusLabel = {
   available: "Available",

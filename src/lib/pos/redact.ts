@@ -1,8 +1,8 @@
 import type { PosDatabase } from "@/lib/pos/types";
 
-/** Staff may see assigned work. Payments, refunds, and customer phones stay hidden. */
+/** Legacy therapist-linked staff logins only; branch staff see the full branch snapshot. */
 export function redactForRole(db: PosDatabase, role: "owner" | "receptionist" | "staff", therapistId: string | null): PosDatabase {
-  if (role !== "staff") return db;
+  if (role !== "staff" || !therapistId) return db;
   const assignedCustomerIds = new Set(
     db.bookings.filter((booking) => booking.therapistId === therapistId).map((booking) => booking.customerId),
   );

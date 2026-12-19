@@ -6,7 +6,7 @@ type Row = {
   email: string;
   password: string;
   displayName: string;
-  role: "owner" | "receptionist";
+  role: "owner" | "staff";
   branchId: string | null;
 };
 
@@ -14,7 +14,7 @@ const BRANCH_LB = "branch-los-banos";
 const BRANCH_MV = "branch-masapang";
 const BRANCH_BAY = "branch-bay";
 
-/** Branch POS logins use the receptionist role. Therapist-only access uses role staff via the owner Accounts screen. */
+/** Branch POS logins use role staff. Owner is the admin account. */
 export function buildInitialAccountRows(adminPassword: string, branchPassword: string): Row[] {
   return [
     {
@@ -31,8 +31,8 @@ export function buildInitialAccountRows(adminPassword: string, branchPassword: s
       username: "lb.staff@thaitaaras.com",
       email: "lb.staff@thaitaaras.com",
       password: branchPassword,
-      displayName: "Los Baños Reception",
-      role: "receptionist",
+      displayName: "Los Baños Staff",
+      role: "staff",
       branchId: BRANCH_LB,
     },
     {
@@ -40,8 +40,8 @@ export function buildInitialAccountRows(adminPassword: string, branchPassword: s
       username: "mv.staff@thaitaaras.com",
       email: "mv.staff@thaitaaras.com",
       password: branchPassword,
-      displayName: "Masapang Victoria Reception",
-      role: "receptionist",
+      displayName: "Masapang Victoria Staff",
+      role: "staff",
       branchId: BRANCH_MV,
     },
     {
@@ -49,8 +49,8 @@ export function buildInitialAccountRows(adminPassword: string, branchPassword: s
       username: "bay.staff@thaitaaras.com",
       email: "bay.staff@thaitaaras.com",
       password: branchPassword,
-      displayName: "Bay Reception",
-      role: "receptionist",
+      displayName: "Bay Staff",
+      role: "staff",
       branchId: BRANCH_BAY,
     },
   ];

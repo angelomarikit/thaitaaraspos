@@ -86,7 +86,6 @@ export async function loadLiveSnapshot(actor: ServerActor): Promise<PosDatabase>
       actor.account.branchId === branchId ||
       (actor.account.role === "staff" && actor.account.therapistId === therapistId);
     if (!allowed) continue;
-    if (actor.account.role === "staff" && actor.account.therapistId !== therapistId) continue;
     const signed = await service.storage.from("pos-therapist-photos").createSignedUrl(path, 60);
     if (signed.data?.signedUrl) photoUrls[path] = signed.data.signedUrl;
   }
@@ -123,7 +122,7 @@ export async function loadLiveSnapshot(actor: ServerActor): Promise<PosDatabase>
     photoUrls,
   });
 
-  if (actor.account.role === "receptionist" && actor.account.branchId) {
+  if ((actor.account.role === "receptionist" || actor.account.role === "staff") && actor.account.branchId) {
     const branchId = actor.account.branchId;
     db.bookings = db.bookings.filter((row) => row.branchId === branchId);
     db.sessions = db.sessions.filter((row) => row.branchId === branchId);

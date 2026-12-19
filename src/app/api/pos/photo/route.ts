@@ -11,10 +11,6 @@ export async function POST(request: Request) {
   }
   const actor = await readServerActor();
   if (!actor) return NextResponse.json({ ok: false, error: "Sign in before changing a photo." }, { status: 401 });
-  if (actor.account.role === "staff") {
-    return NextResponse.json({ ok: false, error: "Staff accounts cannot change therapist photos." }, { status: 403 });
-  }
-
   const form = await request.formData();
   const therapistId = String(form.get("therapistId") ?? "");
   const file = form.get("file");
@@ -53,8 +49,8 @@ export async function DELETE(request: Request) {
     return NextResponse.json({ ok: false, error: "Live photo storage is not configured." }, { status: 503 });
   }
   const actor = await readServerActor();
-  if (!actor || actor.account.role === "staff") {
-    return NextResponse.json({ ok: false, error: "Staff accounts cannot change therapist photos." }, { status: 403 });
+  if (!actor) {
+    return NextResponse.json({ ok: false, error: "Sign in before changing a photo." }, { status: 401 });
   }
   const therapistId = new URL(request.url).searchParams.get("therapistId") ?? "";
   const service = createServiceClient();

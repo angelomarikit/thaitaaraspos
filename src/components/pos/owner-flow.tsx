@@ -371,7 +371,7 @@ export function OwnerAccounts() {
   const { db, act, error, notice, setError, setNotice } = useOwnerForm();
   const [username, setUsername] = useState("");
   const [displayName, setDisplayName] = useState("");
-  const [role, setRole] = useState<Role>("receptionist");
+  const [role, setRole] = useState<Role>("staff");
   const [branchId, setBranchId] = useState("");
   const [password, setPassword] = useState("");
   if (!db) return null;
@@ -449,8 +449,8 @@ export function OwnerAccounts() {
         <label className="text-sm font-medium">
           Role
           <select className="pos-input mt-1" value={role} onChange={(event) => setRole(event.target.value as Role)}>
-            <option value="receptionist">Receptionist</option>
-            <option value="staff">Staff</option>
+            <option value="owner">Admin</option>
+            <option value="staff">Staff (branch POS)</option>
           </select>
         </label>
         <label className="text-sm font-medium">

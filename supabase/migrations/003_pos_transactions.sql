@@ -31,9 +31,6 @@ declare
   account public.pos_accounts;
 begin
   account := public.pos_require_account();
-  if account.role = 'staff' then
-    raise exception 'Staff accounts cannot change branch records.';
-  end if;
   if account.role <> 'owner' and account.branch_id is distinct from p_branch_id then
     raise exception 'That branch is outside this account.';
   end if;
@@ -268,13 +265,7 @@ begin
   if session.id is null or session.status <> 'in_session' then
     return jsonb_build_object('ok', false, 'error', 'Only a live session can be finished.');
   end if;
-  if account.role = 'staff' then
-    if account.therapist_id is distinct from session.therapist_id then
-      return jsonb_build_object('ok', false, 'error', 'You can finish only your own session.');
-    end if;
-  else
-    perform public.pos_branch_allowed(session.branch_id);
-  end if;
+  perform public.pos_branch_allowed(session.branch_id);
   if session.supplies_posted then
     return jsonb_build_object('ok', false, 'error', 'Supplies for this session were already posted.');
   end if;

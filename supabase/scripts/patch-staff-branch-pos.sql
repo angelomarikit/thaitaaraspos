@@ -1,0 +1,2 @@
+-- Run in Supabase SQL Editor (paste the full contents of supabase/migrations/008_pos_staff_branch_pos.sql).
+-- Then run supabase/scripts/unlink-branch-staff-therapists.sql.
