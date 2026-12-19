@@ -43,6 +43,23 @@ Use a new test project, or add these files to the shared project only after a ba
 4. The script refuses to create a second active owner. It does not print the password.
 5. Reception and staff accounts are created later by the owner. Each of those accounts needs a branch.
 
+## Initial live accounts (owner + branch staff)
+
+When the Supabase CLI cannot run SQL on your machine, use the generator and the dashboard SQL Editor:
+
+1. Apply `007_pos_service_grants.sql` if POS table writes from the server return `permission denied`.
+2. Set `POS_ADMIN_PASSWORD` and `POS_STAFF_PASSWORD` in the shell only.
+3. Run `npx tsx scripts/generate-provision-sql.ts`.
+4. Open `supabase/scripts/generated-live-accounts.sql` in the Supabase SQL Editor for the POS project and run it once.
+5. Sign in at `/pos/login` with the username (lowercase email) and password.
+
+Staff rows include a therapist link at the same branch so RLS and `/pos/my-day` stay scoped correctly.
+
+Development-only shortcut after grants exist:
+
+1. Set `POS_PROVISION_SECRET` in `.env.local`.
+2. Run `npx tsx scripts/provision-initial-accounts.ts` while `next dev` is running.
+
 Usernames are stored lowercase. Login looks up the private `pos_identity` row on the server, then signs in with Supabase Auth. The browser never receives the service role key. Failed sign-in returns a generic error, except an inactive account after a correct password.
 
 ## Backup and rollback
